@@ -118,6 +118,19 @@
             </div>
           </template>
 
+          <div class="search-bar">
+            <el-input
+              v-model="searchKeyword"
+              placeholder="搜索产品名称"
+              clearable
+              class="search-input"
+            >
+              <template #prefix>
+                <el-icon><Search /></el-icon>
+              </template>
+            </el-input>
+          </div>
+
           <el-table
             v-loading="loading"
             :data="filteredData"
@@ -187,7 +200,7 @@ import { ElMessage } from 'element-plus';
 import { setupMenubarListeners } from '@/utils/menubarActions';
 import { exportTableToCSV } from '@/utils/export';
 import { logger } from '@/utils/logger';
-import { TrendCharts, User, Goods, DataLine, ArrowUp, Download, Refresh } from '@element-plus/icons-vue';
+import { TrendCharts, User, Goods, DataLine, ArrowUp, Download, Refresh, Search } from '@element-plus/icons-vue';
 
 const route = useRoute();
 
@@ -245,9 +258,16 @@ const rankingData = ref([...initialData]);
 // Loading状态
 const loading = ref(false);
 
-// 显示的数据
+const searchKeyword = ref('');
+
 const filteredData = computed(() => {
-  return [...rankingData.value];
+  if (!searchKeyword.value.trim()) {
+    return [...rankingData.value];
+  }
+  const keyword = searchKeyword.value.trim().toLowerCase();
+  return rankingData.value.filter(item =>
+    item.name.toLowerCase().includes(keyword)
+  );
 });
 
 const customColors = [
@@ -574,6 +594,14 @@ onUnmounted(() => {
 
     .mobile-filter-bar {
       display: flex !important;
+    }
+  }
+
+  .search-bar {
+    margin-bottom: $spacing-md;
+
+    .search-input {
+      max-width: 320px;
     }
   }
 }
